@@ -223,29 +223,16 @@
 
     <div class="reader-tabs-bar">
       <nav class="reader-tabs" role="tablist" aria-label="Разделы документа">
-        <button class="reader-tab is-active" id="tab-scan" type="button" role="tab" data-pane="scan" aria-selected="true"><span class="tab-index">01</span><span class="tab-label">Скан и фильтры</span></button>
-        <button class="reader-tab" id="tab-segmentation" type="button" role="tab" data-pane="segmentation" aria-selected="false"><span class="tab-index">02</span><span class="tab-label">Разметка строк</span></button>
-        <button class="reader-tab" id="tab-editor" type="button" role="tab" data-pane="editor" aria-selected="false"><span class="tab-index">03</span><span class="tab-label">Распознавание</span></button>
-        <button class="reader-tab" id="tab-text" type="button" role="tab" data-pane="text" aria-selected="false"><span class="tab-index">04</span><span class="tab-label">Конспект</span></button>
-        <button class="reader-tab" id="tab-cards" type="button" role="tab" data-pane="cards" aria-selected="false"><span class="tab-index">05</span><span class="tab-label">Карточки</span></button>
-        <button class="reader-tab" id="tab-cloze" type="button" role="tab" data-pane="cloze" aria-selected="false"><span class="tab-index">06</span><span class="tab-label">Тренажер</span></button>
-        <button class="reader-tab" id="tab-quiz" type="button" role="tab" data-pane="quiz" aria-selected="false"><span class="tab-index">07</span><span class="tab-label">Тестирование</span></button>
+        <button class="reader-tab" id="tab-scan" type="button" role="tab" data-pane="scan" aria-selected="false"><span class="tab-index">01</span><span class="tab-label">Исходное изображение</span></button>
+        <button class="reader-tab is-active" id="tab-text" type="button" role="tab" data-pane="text" aria-selected="true"><span class="tab-index">02</span><span class="tab-label">Конспект</span></button>
       </nav>
     </div>
 
-    <div class="reader-workspace" id="reader-workspace" data-pane="scan">
-      <!-- 1. PHOTO & TRANSFORMATIONS -->
+    <div class="reader-workspace" id="reader-workspace" data-pane="text">
+      <!-- 1. RAW ORIGINAL PHOTO -->
       <div class="reader-pane reader-pane-scan">
         <div class="pane-header">
-          <div class="pane-title-group">
-            <span class="pane-title">Предобработка OpenCV</span>
-            <div class="subtabs-bar" id="reader-photo-subtabs" role="tablist" aria-label="Фильтры предобработки">
-              <button class="subtab-btn is-active" type="button" data-photo="orig">Оригинал</button>
-              <button class="subtab-btn" type="button" data-photo="deskew">Выравнивание</button>
-              <button class="subtab-btn" type="button" data-photo="shadow">Подавление теней</button>
-              <button class="subtab-btn" type="button" data-photo="bin">Бинаризация</button>
-            </div>
-          </div>
+          <span class="pane-title">Исходный скан конспекта</span>
           <span class="mono-tag" id="reader-scan-meta">RAW SCAN</span>
         </div>
         <div class="pane-content zoomable-wrap">
@@ -253,45 +240,11 @@
         </div>
       </div>
 
-      <!-- 2. LINE SEGMENTATION OVERLAY & PROFILE -->
-      <div class="reader-pane reader-pane-segmentation">
-        <div class="pane-header">
-          <span class="pane-title">Карта строк и HPP-проекция</span>
-          <span class="mono-tag" id="reader-overlay-meta">HPP SEGMENTATION</span>
-        </div>
-        <div class="pane-content zoomable-wrap">
-          <img id="reader-overlay-img" src="assets/loupe/clean.jpg" alt="Разметка строк" />
-        </div>
-      </div>
-
-      <!-- 3. LINE-BY-LINE MODEL TRANSCRIBER & EDITOR -->
-      <div class="reader-pane reader-pane-editor">
-        <div class="pane-header">
-          <span class="pane-title">Построчное распознавание нейросетью</span>
-          <span class="mono-tag-accent" id="reader-lines-count">Строк: 0</span>
-        </div>
-        <div class="pane-content lines-pane-content">
-          <div class="lines-editor-table-wrap">
-            <table class="lines-editor-table">
-              <thead>
-                <tr>
-                  <th style="width: 54px;">Строка</th>
-                  <th style="width: 170px;">Фрагмент</th>
-                  <th>Транскрипция</th>
-                  <th style="width: 110px;">Точность</th>
-                </tr>
-              </thead>
-              <tbody id="reader-lines-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. LECTURE NOTE WITH CUSTOMIZATION -->
+      <!-- 2. SYNTHESIZED NOTE & STUDY TASKS -->
       <div class="reader-pane reader-pane-vector">
         <div class="pane-header">
-          <span class="pane-title">Векторизованный конспект</span>
-          <span class="mono-tag-accent">MARKDOWN + KATEX</span>
+          <span class="pane-title">Структурированный конспект</span>
+          <span class="mono-tag-accent">CLAUDE OPUS 5 · KATEX</span>
         </div>
         <div class="pane-content editorial-sheet">
           <div class="custom-controls-box">
@@ -337,48 +290,57 @@
             </div>
           </div>
           <article id="reader-content-body" class="lecture-content-flow"></article>
-        </div>
-      </div>
 
-      <!-- 5. FLASHCARDS -->
-      <div class="reader-pane reader-pane-cards">
-        <div class="pane-header">
-          <span class="pane-title">Интервальное повторение</span>
-          <span class="mono-tag" id="reader-cards-counter">Карточка 1 из 5</span>
-        </div>
-        <div class="pane-content flashcards-pane-content">
-          <div class="flashcard-scene">
-            <div class="flashcard-box" id="reader-flashcard-box" role="button" tabindex="0" aria-label="Карточка для запоминания. Нажмите для переворота">
-              <div class="card-side-tag" id="reader-card-side">ТЕРМИН / ПОНЯТИЕ</div>
-              <h3 class="card-main-text" id="reader-card-text">Понятие</h3>
-              <div class="card-hint-text" id="reader-card-hint"></div>
-              <div class="card-tap-hint">Нажмите на карточку для просмотра ответа</div>
+          <!-- Interactive Study Kit Embedded Right After Note -->
+          <div class="reader-kit-wrapper" id="reader-kit-section">
+            <div class="kit-divider">
+              <span class="kit-divider-line"></span>
+              <span class="kit-divider-badge">МАТЕРИАЛЫ И ЗАДАНИЯ ДЛЯ ЗАКРЕПЛЕНИЯ</span>
+              <span class="kit-divider-line"></span>
             </div>
-          </div>
-          <div class="card-nav-row">
-            <button class="btn btn-ghost btn-sm" id="btn-reader-card-prev" type="button">Предыдущая</button>
-            <button class="btn btn-solid btn-sm" id="btn-reader-card-flip" type="button">Показать ответ</button>
-            <button class="btn btn-ghost btn-sm" id="btn-reader-card-next" type="button">Следующая</button>
-          </div>
-        </div>
-      </div>
 
-      <!-- 6. CLOZE TESTS -->
-      <div class="reader-pane reader-pane-cloze">
-        <div class="pane-header">
-          <span class="pane-title">Активное вспоминание ключевых понятий</span>
-          <span class="mono-tag">CLOZE RECALL</span>
-        </div>
-        <div class="pane-content exercises-pane-content" id="reader-cloze-container"></div>
-      </div>
+            <!-- Flashcards -->
+            <section class="kit-card-section" aria-labelledby="kit-heading-cards">
+              <div class="kit-header-row">
+                <h3 class="kit-title" id="kit-heading-cards">Интервальное повторение</h3>
+                <span class="mono-tag" id="reader-cards-counter">Карточка 1 из 5</span>
+              </div>
+              <div class="flashcards-embed-wrap">
+                <div class="flashcard-scene">
+                  <div class="flashcard-box" id="reader-flashcard-box" role="button" tabindex="0" aria-label="Карточка для запоминания. Нажмите для переворота">
+                    <div class="card-side-tag" id="reader-card-side">ТЕРМИН / ПОНЯТИЕ</div>
+                    <h4 class="card-main-text" id="reader-card-text">Понятие</h4>
+                    <div class="card-hint-text" id="reader-card-hint"></div>
+                    <div class="card-tap-hint">Нажмите на карточку для просмотра ответа</div>
+                  </div>
+                </div>
+                <div class="card-nav-row">
+                  <button class="btn btn-ghost btn-sm" id="btn-reader-card-prev" type="button">Предыдущая</button>
+                  <button class="btn btn-solid btn-sm" id="btn-reader-card-flip" type="button">Показать ответ</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-reader-card-next" type="button">Следующая</button>
+                </div>
+              </div>
+            </section>
 
-      <!-- 7. QUIZ -->
-      <div class="reader-pane reader-pane-quiz">
-        <div class="pane-header">
-          <span class="pane-title">Проверочный экспресс-тест</span>
-          <span class="mono-tag">EXPRESS TEST</span>
+            <!-- Cloze Tests -->
+            <section class="kit-card-section" aria-labelledby="kit-heading-cloze">
+              <div class="kit-header-row">
+                <h3 class="kit-title" id="kit-heading-cloze">Активное вспоминание ключевых понятий</h3>
+                <span class="mono-tag">CLOZE RECALL</span>
+              </div>
+              <div class="exercises-embed-wrap" id="reader-cloze-container"></div>
+            </section>
+
+            <!-- Quiz -->
+            <section class="kit-card-section" aria-labelledby="kit-heading-quiz">
+              <div class="kit-header-row">
+                <h3 class="kit-title" id="kit-heading-quiz">Проверочный экспресс-тест</h3>
+                <span class="mono-tag">EXPRESS TEST</span>
+              </div>
+              <div class="exercises-embed-wrap" id="reader-quiz-container"></div>
+            </section>
+          </div>
         </div>
-        <div class="pane-content exercises-pane-content" id="reader-quiz-container"></div>
       </div>
     </div>
   </section>

@@ -516,83 +516,22 @@
   function renderReaderPanes(item) {
     if (!item) return;
 
-    // 1. Photo Stage
+    // 1. Raw Photo
     var scanImg = $("#reader-scan-img");
-    var photos = item.photos || { orig: item.raw, deskew: item.clean || item.raw, shadow: item.clean || item.raw, bin: item.clean || item.raw };
     if (scanImg) {
-      scanImg.src = toStaticUrl(photos[activePhotoSubtab] || photos.orig || item.raw);
-    }
-    $$("#reader-photo-subtabs .subtab-btn").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-photo") === activePhotoSubtab);
-    });
-
-    // 2. Line Segmentation Overlay
-    var overlayImg = $("#reader-overlay-img");
-    if (overlayImg) {
-      overlayImg.src = toStaticUrl(item.overlay || (item.photos && item.photos.deskew) || item.clean || item.raw);
+      scanImg.src = toStaticUrl(item.raw || (item.photos && item.photos.orig) || "");
     }
 
-    // 3. Lines Editor
-    var linesTbody = $("#reader-lines-tbody");
-    var linesCount = $("#reader-lines-count");
-    var lines = item.lines || [];
-    if (linesCount) linesCount.textContent = "Строк: " + lines.length;
-    if (linesTbody) {
-      linesTbody.innerHTML = "";
-      if (lines.length === 0) {
-        linesTbody.innerHTML = "<tr><td colspan=\"4\" style=\"text-align:center; padding:24px; color:#888;\">Строки модели еще не сформированы</td></tr>";
-      } else {
-        lines.forEach(function (line, idx) {
-          var tr = document.createElement("tr");
-          var num = line.num || (idx + 1);
-          var cropSrc = toStaticUrl(line.crop || line.crop_image_path || line.cropped_image_path || item.raw);
-          var text = line.text || line.recognized_text || "";
-          var conf = line.conf !== undefined ? line.conf : (line.confidence !== undefined ? line.confidence : 0.9);
-          var confPct = Math.round(conf * 100);
-          var confClass = conf >= 0.8 ? "conf-high" : (conf >= 0.55 ? "conf-med" : "conf-low");
-
-          tr.innerHTML =
-            "<td><div class=\"line-card-header\"><span class=\"line-num-badge\">#" + num + "</span><span class=\"confidence-tag " + confClass + "\">" + confPct + "%</span></div></td>" +
-            "<td><img class=\"line-crop-preview\" src=\"" + cropSrc + "\" alt=\"Строка " + num + "\" onerror=\"this.style.display='none'\" /></td>" +
-            "<td><input class=\"line-edit-input\" type=\"text\" value=\"" + escapeHtml(text) + "\" data-line-idx=\"" + idx + "\" /></td>" +
-            "<td class=\"td-conf-desktop\"><span class=\"confidence-tag " + confClass + "\">" + confPct + "%</span></td>";
-
-          var inp = tr.querySelector(".line-edit-input");
-          inp.addEventListener("change", function () {
-            var val = this.value;
-            if (item.lines && item.lines[idx]) {
-              item.lines[idx].text = val;
-              item.lines[idx].recognized_text = val;
-            }
-            if (line.id && line.page_id) {
-              fetch("/api/v1/pages/" + line.page_id + "/lines/" + line.id, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ recognized_text: val })
-              }).catch(function (e) { console.warn("Line update failed:", e); });
-            }
-            showToast("Строка #" + num + " сохранена");
-          });
-
-          linesTbody.appendChild(tr);
-        });
-      }
-    }
-
-    // 4. Lecture Note Body
+    // 2. Lecture Note Body (KaTeX formatted)
     var bodyEl = $("#reader-content-body");
     if (bodyEl) {
       var md = item.markdown || bodyToMarkdown(item);
       renderMarkdownWithKaTeX(md, bodyEl);
     }
 
-    // 5. Flashcards
+    // 3. Embedded Study Tasks (Flashcards, Cloze, Quiz)
     renderReaderFlashcards(item);
-
-    // 6. Cloze Tests
     renderReaderCloze(item);
-
-    // 7. Quiz
     renderReaderQuiz(item);
   }
 
@@ -807,13 +746,13 @@
     setText("#reader-stat-size", formatBytes(item.compressed || 0));
     setText("#reader-scan-meta", "RAW SCAN · " + formatBytes(item.bytes || 0));
 
-    // Default pane
+    // Default pane to text (Конспект)
     var ws = $("#reader-workspace");
-    if (ws) ws.setAttribute("data-pane", "scan");
+    if (ws) ws.setAttribute("data-pane", "text");
     $$(".reader-tab").forEach(function (t) {
-      var isScan = t.getAttribute("data-pane") === "scan";
-      t.classList.toggle("is-active", isScan);
-      t.setAttribute("aria-selected", isScan ? "true" : "false");
+      var isText = t.getAttribute("data-pane") === "text";
+      t.classList.toggle("is-active", isText);
+      t.setAttribute("aria-selected", isText ? "true" : "false");
     });
 
     renderReaderPanes(item);
@@ -877,7 +816,7 @@
     var wrap = $(".zoomable-wrap");
     if (wrap) wrap.addEventListener("click", function () { wrap.classList.toggle("is-zoomed"); });
 
-    // Reader Tabs navigation
+    // Reader Tabs navigation (01 Исходное изображение, 02 Конспект)
     var ws = $("#reader-workspace");
     $$(".reader-tab").forEach(function (tab) {
       tab.addEventListener("click", function () {
@@ -889,14 +828,6 @@
           t.classList.toggle("is-active", active);
           t.setAttribute("aria-selected", active ? "true" : "false");
         });
-      });
-    });
-
-    // Photo Subtabs (orig, deskew, shadow, bin)
-    $$("#reader-photo-subtabs .subtab-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        activePhotoSubtab = this.getAttribute("data-photo");
-        renderReaderPanes(currentDoc);
       });
     });
 
@@ -940,7 +871,14 @@
           fetch("/api/v1/documents/" + currentDoc.id + "/export/ai-synthesize", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ export_format: "MARKDOWN", length_mode: len, creativity_mode: cr, enrich_facts: enrich })
+            body: JSON.stringify({
+              export_format: "MARKDOWN",
+              length_mode: len,
+              creativity_mode: cr,
+              enrich_facts: enrich,
+              provider: "gpt_ge",
+              model: "claude-opus-5"
+            })
           })
             .then(function (r) { return r.json(); })
             .then(function (res) {
@@ -948,7 +886,7 @@
               return fetch("/api/v1/documents/" + currentDoc.id + "/interactive-kit", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ provider: "openrouter", model: "nex-agi/nex-n2.5-pro:free" })
+                body: JSON.stringify({ provider: "gpt_ge", model: "claude-opus-5" })
               });
             })
             .then(function (r) { return r.json(); })
@@ -997,7 +935,7 @@
       "SCAN · NORMALIZE",
       "SCAN · CONTRAST",
       "SCAN · CRNN + TrOCR",
-      "SCAN · SYNTHESIZING"
+      "CLAUDE OPUS 5 · SYNTHESIS"
     ]);
     setSplit(8);
 
@@ -1033,7 +971,7 @@
 
       var debugDir = page.debug_dir_path || "";
       var rawUrl = toStaticUrl(page.raw_image_path);
-      var cleanUrl = debugDir ? toStaticUrl(debugDir + "/06_segmented_overlay.jpg") : rawUrl;
+      var cleanUrl = rawUrl;
 
       setLayer($("#layer-raw"), rawUrl);
       setLayer($("#layer-clean"), cleanUrl);
@@ -1059,14 +997,10 @@
         clean: cleanUrl,
         thumb: rawUrl,
         photos: {
-          orig: rawUrl,
-          deskew: debugDir ? toStaticUrl(debugDir + "/02_rectified.jpg") : rawUrl,
-          shadow: debugDir ? toStaticUrl(debugDir + "/03_shadow_suppressed.jpg") : rawUrl,
-          bin: debugDir ? toStaticUrl(debugDir + "/04_binarized.png") : rawUrl
+          orig: rawUrl
         },
-        overlay: cleanUrl,
         lines: pageLines,
-        markdown: "# " + (docData.title || title) + "\n\n" + pageLines.map(function (l) { return l.text; }).join("\n\n"),
+        markdown: "# " + (docData.title || title) + "\n\n_Формирование конспекта и интерактивных заданий моделью Claude Opus 5..._\n\n",
         flashcards: [],
         cloze: [],
         quiz: []
@@ -1078,18 +1012,40 @@
       stop();
       await animateSplit(8, 88, 1400);
       if (loupe) loupe.classList.remove("is-scanning");
-      setStatus("SPECTRAL 1200 DPI");
+      setStatus("CLAUDE OPUS 5 · READY");
 
-      // Open in Reader Studio
+      // Open in Reader Studio (opens Tab 2 'Конспект' directly)
       openReader(newDoc);
-      showToast("Скан успешно распознан моделью");
+      showToast("Скан загружен. Формируем конспект Claude Opus 5...");
 
-      // Enrich kit in background
-      fetch("/api/v1/documents/" + docData.id + "/interactive-kit", {
+      // Automatically synthesize note and interactive kit with Claude Opus 5
+      fetch("/api/v1/documents/" + docData.id + "/export/ai-synthesize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "openrouter", model: "nex-agi/nex-n2.5-pro:free" })
+        body: JSON.stringify({
+          export_format: "MARKDOWN",
+          length_mode: "medium",
+          creativity_mode: "strict",
+          enrich_facts: true,
+          provider: "gpt_ge",
+          model: "claude-opus-5"
+        })
       })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.content) {
+            newDoc.markdown = res.content;
+            if (currentDoc && currentDoc.id === newDoc.id) {
+              var bodyEl = $("#reader-content-body");
+              if (bodyEl) renderMarkdownWithKaTeX(newDoc.markdown, bodyEl);
+            }
+          }
+          return fetch("/api/v1/documents/" + docData.id + "/interactive-kit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ provider: "gpt_ge", model: "claude-opus-5" })
+          });
+        })
         .then(function (r) { return r.json(); })
         .then(function (kit) {
           if (newDoc.id === docData.id && kit) {
@@ -1100,8 +1056,16 @@
               renderReaderPanes(newDoc);
             }
           }
+          setStatus("CLAUDE OPUS 5 · ГОТОВО");
+          showToast("Конспект и задания готовы");
         })
-        .catch(function (e) { console.warn("Background kit error:", e); });
+        .catch(function (e) {
+          console.warn("Auto-synthesis error:", e);
+          if (pageLines.length > 0) {
+            newDoc.markdown = "# " + (docData.title || title) + "\n\n" + pageLines.map(function (l) { return l.text; }).join("\n\n");
+            if (currentDoc && currentDoc.id === newDoc.id) renderReaderPanes(newDoc);
+          }
+        });
 
     } catch (err) {
       console.error("Backend OCR error:", err);

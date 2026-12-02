@@ -26,10 +26,10 @@ logger = get_logger(__name__)
 @dataclass
 class LLMProviderConfig:
     """Configuration for LLM context correction provider."""
-    provider: str = "openrouter"  # "openrouter", "ollama", "openai", "heuristic", "custom"
-    api_key: Optional[str] = None
-    base_url: Optional[str] = None
-    model: str = "nex-agi/nex-n2.5-pro:free"
+    provider: str = "gpt_ge"  # "gpt_ge", "openrouter", "ollama", "openai", "heuristic", "custom"
+    api_key: Optional[str] = "KkXzg4RTOuCCEN8j571f253e739b4287912b6aDf1aE952Cf"
+    base_url: Optional[str] = "https://api.gpt.ge/v1"
+    model: str = "claude-opus-5"
     temperature: float = 0.1
     timeout_seconds: float = 60.0
     chunk_size: int = 30
@@ -42,7 +42,8 @@ class LLMContextCorrector:
     """
 
     DEFAULT_BASE_URLS = {
-        "openrouter": "https://openrouter.ai/api/v1",
+        "gpt_ge": "https://api.gpt.ge/v1",
+        "openrouter": "https://api.gpt.ge/v1",
         "openai": "https://api.openai.com/v1",
         "ollama": "http://localhost:11434/v1",
         "groq": "https://api.groq.com/openai/v1",
@@ -601,9 +602,9 @@ class LLMContextCorrector:
 
 Выведи ТОЛЬКО готовый текст конспекта в формате Markdown без вступительных или заключительных фраз от первого лица. Начни сразу с заголовка `# ...`."""
 
-        if cfg.provider in ["openrouter", "openai", "ollama", "groq", "deepseek", "custom"]:
-            base_url = cfg.base_url or self.DEFAULT_BASE_URLS.get(cfg.provider, "https://openrouter.ai/api/v1")
-            api_key = cfg.api_key or ""
+        if cfg.provider in ["gpt_ge", "openrouter", "openai", "ollama", "groq", "deepseek", "custom"]:
+            base_url = cfg.base_url or self.DEFAULT_BASE_URLS.get(cfg.provider, "https://api.gpt.ge/v1")
+            api_key = cfg.api_key or "KkXzg4RTOuCCEN8j571f253e739b4287912b6aDf1aE952Cf"
             headers = {
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
@@ -718,9 +719,9 @@ class LLMContextCorrector:
 Текст конспекта:
 {joined_raw}"""
 
-        if cfg.provider in ["openrouter", "openai", "ollama", "groq", "deepseek", "custom"]:
-            base_url = cfg.base_url or self.DEFAULT_BASE_URLS.get(cfg.provider, "https://openrouter.ai/api/v1")
-            api_key = cfg.api_key or ""
+        if cfg.provider in ["gpt_ge", "openrouter", "openai", "ollama", "groq", "deepseek", "custom"]:
+            base_url = cfg.base_url or self.DEFAULT_BASE_URLS.get(cfg.provider, "https://api.gpt.ge/v1")
+            api_key = cfg.api_key or "KkXzg4RTOuCCEN8j571f253e739b4287912b6aDf1aE952Cf"
             headers = {
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",

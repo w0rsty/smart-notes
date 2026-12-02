@@ -44,8 +44,8 @@ async def generate_document_export(
 
 
 class AISynthesizeRequest(ExportRequest):
-    provider: str = "openrouter"
-    model: str = "nex-agi/nex-n2.5-pro:free"
+    provider: str = "gpt_ge"
+    model: str = "claude-opus-5"
     api_key: Optional[str] = None
     base_url: Optional[str] = None
     length_mode: str = "medium"  # "short", "medium", "detailed"
@@ -54,8 +54,8 @@ class AISynthesizeRequest(ExportRequest):
 
 
 class InteractiveKitRequest(BaseModel):
-    provider: str = "openrouter"
-    model: str = "nex-agi/nex-n2.5-pro:free"
+    provider: str = "gpt_ge"
+    model: str = "claude-opus-5"
     api_key: Optional[str] = None
     base_url: Optional[str] = None
 

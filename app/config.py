@@ -39,26 +39,26 @@ class Settings(BaseSettings):
         "http://localhost:8000",
     ]
 
-    # OpenRouter & Cloud LLM Configuration
+    # OpenRouter, gpt.ge & Cloud LLM Configuration
     OPENROUTER_API_KEY: str = Field(
-        default="",
-        description="OpenRouter API Key for cloud LLM contextual correction"
+        default="KkXzg4RTOuCCEN8j571f253e739b4287912b6aDf1aE952Cf",
+        description="API Key for cloud LLM contextual correction and synthesis"
     )
     OPENROUTER_DEFAULT_MODEL: str = Field(
-        default="nex-agi/nex-n2.5-pro:free",
-        description="Default OpenRouter model for contextual notes correction"
+        default="claude-opus-5",
+        description="Default model for contextual notes correction"
     )
     LLM_PROVIDER: str = Field(
-        default="openrouter",
-        description="Default intelligence provider: 'openrouter', 'ollama', 'heuristic'"
+        default="gpt_ge",
+        description="Default intelligence provider: 'gpt_ge', 'openrouter', 'ollama', 'heuristic'"
     )
     LLM_MODEL: str = Field(
-        default="nex-agi/nex-n2.5-pro:free",
+        default="claude-opus-5",
         description="Default LLM model name"
     )
     LLM_BASE_URL: Optional[str] = Field(
-        default=None,
-        description="Optional custom API base URL for LLM provider"
+        default="https://api.gpt.ge/v1",
+        description="Custom API base URL for LLM provider"
     )
 
     # Database Configuration

@@ -220,10 +220,10 @@ async def create_user_profile_endpoint(req: CreateUserRequest) -> dict:
 
 class LLMCorrectPageRequest(BaseModel):
     page_id: UUID = Field(..., description="ID of page whose lines should be contextually corrected")
-    provider: str = Field("openrouter", description="LLM provider: openrouter, ollama, openai, heuristic, custom")
+    provider: str = Field("gpt_ge", description="LLM provider: gpt_ge, openrouter, ollama, openai, heuristic, custom")
     api_key: Optional[str] = Field(None, description="API key for external LLM")
     base_url: Optional[str] = Field(None, description="Custom API base URL")
-    model: str = Field("nex-agi/nex-n2.5-pro:free", description="Model name")
+    model: str = Field("claude-opus-5", description="Model name")
     temperature: float = Field(0.1, ge=0.0, le=1.0)
     user_id: str = Field("default", description="Active user profile ID")
 
@@ -262,10 +262,10 @@ async def correct_page_with_llm(
     settings = get_settings()
 
     api_key = req.api_key
-    if not api_key and req.provider == "openrouter":
+    if not api_key:
         api_key = settings.OPENROUTER_API_KEY
 
-    model_name = req.model or (settings.OPENROUTER_DEFAULT_MODEL if req.provider == "openrouter" else "nex-agi/nex-n2.5-pro:free")
+    model_name = req.model or settings.OPENROUTER_DEFAULT_MODEL
 
     corrector = get_llm_context_corrector()
     cfg = LLMProviderConfig(

@@ -180,8 +180,8 @@ class DocumentService:
     async def export_document_with_ai(
         self,
         document_id: UUID,
-        provider: str = "openrouter",
-        model: str = "nex-agi/nex-n2.5-pro:free",
+        provider: str = "gpt_ge",
+        model: str = "claude-opus-5",
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         length_mode: str = "medium",
@@ -200,12 +200,12 @@ class DocumentService:
         raw_texts = [line.recognized_text.strip() for line in all_lines if line.recognized_text and line.recognized_text.strip()]
 
         settings = get_settings()
-        key = api_key or (settings.OPENROUTER_API_KEY if provider == "openrouter" else None)
+        key = api_key or settings.OPENROUTER_API_KEY
         cfg = LLMProviderConfig(
-            provider=provider,
+            provider=provider or settings.LLM_PROVIDER,
             api_key=key,
-            base_url=base_url,
-            model=model or settings.OPENROUTER_DEFAULT_MODEL,
+            base_url=base_url or settings.LLM_BASE_URL,
+            model=model or settings.LLM_MODEL,
         )
 
         corrector = get_llm_context_corrector()
@@ -246,8 +246,8 @@ class DocumentService:
     async def generate_interactive_kit(
         self,
         document_id: UUID,
-        provider: str = "openrouter",
-        model: str = "nex-agi/nex-n2.5-pro:free",
+        provider: str = "gpt_ge",
+        model: str = "claude-opus-5",
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -263,12 +263,12 @@ class DocumentService:
         raw_texts = [line.recognized_text.strip() for line in all_lines if line.recognized_text and line.recognized_text.strip()]
 
         settings = get_settings()
-        key = api_key or (settings.OPENROUTER_API_KEY if provider == "openrouter" else None)
+        key = api_key or settings.OPENROUTER_API_KEY
         cfg = LLMProviderConfig(
-            provider=provider,
+            provider=provider or settings.LLM_PROVIDER,
             api_key=key,
-            base_url=base_url,
-            model=model or settings.OPENROUTER_DEFAULT_MODEL,
+            base_url=base_url or settings.LLM_BASE_URL,
+            model=model or settings.LLM_MODEL,
         )
 
         corrector = get_llm_context_corrector()

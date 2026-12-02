@@ -1,45 +1,62 @@
-# Smart Notes (Интеллектуальная система «Умный конспект»)
+# Smart Notes (Умный конспект)
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.2+-ee4c2c.svg)](https://pytorch.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.9+-5C3EE8.svg)](https://opencv.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-336791.svg)](https://www.postgresql.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32+-FF4B4B.svg)](https://streamlit.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Небольшой проект для распознавания рукописных конспектов, лекций и формул с фотографий. Загружаешь фотку тетрадки — на выходе получаешь нормальный текст, который можно поправить и сохранить в Markdown, LaTeX или обычный `.txt`.
 
-«Умный конспект» — это комплексная распределенная программная система корпоративного уровня для автоматизированного распознавания, очистки от оптических искажений, сегментации рукописных строк и семантического структурирования рукописных конспектов, лекций и математических формул в формат Markdown / LaTeX / TXT.
+## Что умеет
 
----
+- **Чистит фото**: убирает тени, выравнивает заваленный горизонт и повышает контрастность (через OpenCV), чтобы текст лучше читался.
+- **Режет на строки и распознает**: находит строчки на странице и прогоняет их через нейросеть (PyTorch CRNN) — понимает русский, английский и базовые математические формулы.
+- **Удобный редактор**: можно посмотреть, как картинка чистилась по шагам, поправить ошибки в распознанном тексте и сразу увидеть превью формул.
+- **Экспорт**: сохраняет готовый конспект в `.md`, `.tex`, `.txt` или `.json`.
 
-## 1. Быстрый запуск системы
+## Из чего состоит
 
-### Вариант 1: Локальный запуск для разработки
+- **Бэкенд**: Python 3.11, FastAPI, SQLAlchemy, PostgreSQL
+- **Обработка картинок и распознавание**: OpenCV, PyTorch
+- **Интерфейс**: Streamlit (и простая веб-морда в `web/`)
+
+## Как запустить
+
+### Через Docker (проще всего)
 
 ```bash
-# 1. Создание виртуального окружения
-python3 -m venv venv
-source venv/bin/activate
+docker compose up --build -d
+```
 
-# 2. Установка зависимостей
+После запуска:
+- Интерфейс (Streamlit): http://localhost:8501
+- Документация API (Swagger): http://localhost:8000/docs
+
+### Локально (если хочется поковыряться в коде)
+
+1. Создай и активируй виртуальное окружение:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+2. Установи зависимости:
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Инициализация весов и базы данных
+3. Сгенерируй тестовые веса для модели (если своих еще нет):
+```bash
 python3 scripts/generate_synthetic_weights.py
+```
 
-# 4. Запуск FastAPI бэкенда
+4. Запусти бэкенд:
+```bash
 uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-# 5. Запуск Streamlit фронтенда (в отдельном терминале)
+5. В другом терминале запусти фронтенд:
+```bash
 streamlit run frontend/app.py --server.port 8501
 ```
 
----
-
-## 2. Тестирование системы
-
+## Тесты
 
 ```bash
-# Запуск полного набора модульных и интеграционных тестов
 pytest tests/ -v
 ```
